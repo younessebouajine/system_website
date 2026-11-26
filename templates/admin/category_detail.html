@@ -1,0 +1,92 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-light tracking-wide">{{ category.name }}</h1>
+        <p class="text-sm text-gray-500">{{ category.products.count }} products in this category</p>
+    </div>
+    <div class="flex items-center space-x-3">
+        <a href="{% url 'admin_category_edit' slug=category.slug %}" class="bg-gray-800 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition">
+            <i class="fas fa-edit mr-2"></i> Edit
+        </a>
+        <a href="{% url 'admin_categories' %}" class="text-gray-600 hover:text-black transition">
+            <i class="fas fa-arrow-left mr-2"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Category Info -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+            {% if category.image %}
+            <img src="{{ category.image.url }}" alt="{{ category.name }}" class="w-full h-48 object-cover">
+            {% else %}
+            <div class="w-full h-48 bg-gray-100 flex items-center justify-center">
+                <i class="fas fa-folder-open text-5xl text-gray-300"></i>
+            </div>
+            {% endif %}
+            <div class="p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-medium text-gray-800">{{ category.name }}</h3>
+                    <span class="text-xs {% if category.is_active %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %} px-2 py-1 rounded-full">
+                        {% if category.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </div>
+                <p class="text-sm text-gray-600">{{ category.description|default:"No description provided." }}</p>
+                <div class="mt-4 pt-4 border-t text-xs text-gray-500">
+                    <p>Created: {{ category.created_at|date:"M d, Y H:i" }}</p>
+                    <p>Updated: {{ category.updated_at|date:"M d, Y H:i" }}</p>
+                    <p>Slug: {{ category.slug }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Products in Category -->
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <h3 class="font-medium text-gray-800 mb-4">Products in {{ category.name }}</h3>
+            
+            {% if products %}
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {% for product in products %}
+                <div class="border rounded-lg overflow-hidden hover:shadow-md transition">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-32 object-cover">
+                    {% else %}
+                    <div class="w-full h-32 bg-gray-100 flex items-center justify-center">
+                        <i class="fas fa-tshirt text-3xl text-gray-300"></i>
+                    </div>
+                    {% endif %}
+                    <div class="p-3">
+                        <h4 class="text-sm font-medium text-gray-800 truncate">{{ product.name }}</h4>
+                        <p class="text-sm text-gray-600">${{ product.price }}</p>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-xs {% if product.stock < 10 %}text-red-600{% else %}text-gray-500{% endif %}">
+                                Stock: {{ product.stock }}
+                            </span>
+                            <a href="{% url 'admin_product_detail' slug=product.slug %}" class="text-blue-600 hover:text-blue-800 text-sm">
+                                View <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8 text-gray-400">
+                <i class="fas fa-box-open text-4xl block mb-3"></i>
+                No products in this category yet.
+                <a href="{% url 'admin_product_create' %}" class="text-blue-600 hover:underline block mt-2">
+                    Add a product to this category
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

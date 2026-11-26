@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}VIBE STYLE | Define Your Style{% endblock %}
+
+{% block content %}
+<section class="relative isolate min-h-[520px] overflow-hidden bg-stone-900 sm:min-h-[620px] lg:min-h-[690px]">
+    <img src="/media/hero/vibe-style.jpg" alt="Vibe Style modern menswear collection" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover object-[center_38%]">
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/45 to-black/5"></div>
+    <div class="flex min-h-[520px] items-center px-6 py-16 sm:min-h-[620px] sm:px-12 lg:min-h-[690px] lg:px-20">
+        <div class="max-w-2xl text-white">
+            <p class="text-[10px] font-semibold uppercase tracking-[0.32em] text-stone-200 sm:text-xs">A new point of view</p>
+            <h1 class="display-font mt-5 text-5xl leading-[1.03] sm:text-7xl lg:text-8xl">Define your style.<br><span class="font-medium italic text-[#d9c8a4]">Own your look.</span></h1>
+            <p class="mt-6 max-w-lg text-sm leading-7 text-stone-200 sm:text-base">Modern menswear, considered in every detail. Discover the pieces that make getting dressed feel effortless.</p>
+            <div class="mt-9 flex flex-wrap gap-3">
+                <a href="{% url 'shop' %}" class="focus-ring inline-flex items-center gap-3 bg-[#e8dfce] px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-stone-900 transition hover:bg-white">
+                    Shop the collection <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a href="#collections" class="focus-ring inline-flex items-center gap-3 border border-white/60 px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-white hover:text-stone-900">
+                    Explore collections
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="absolute bottom-7 right-8 hidden items-center gap-3 text-[9px] font-medium uppercase tracking-[0.2em] text-white/80 sm:flex">
+        <span class="h-px w-10 bg-white/60"></span> New season / 2026
+    </div>
+</section>
+
+<section id="collections" class="py-16 sm:py-20">
+    <div class="mb-8 flex items-end justify-between gap-4">
+        <div>
+            <p class="text-[9px] font-semibold uppercase tracking-[0.22em] text-stone-500">Find your uniform</p>
+            <h2 class="display-font mt-2 text-3xl text-stone-900 sm:text-4xl">Shop by collection</h2>
+        </div>
+        <a href="{% url 'shop' %}" class="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600 transition hover:text-stone-950 sm:block">Shop all pieces <i class="fa-solid fa-arrow-right ml-2"></i></a>
+    </div>
+    {% if categories %}
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+        {% for category in categories %}
+        <a href="{% url 'shop' %}?category={{ category.slug }}" class="group relative aspect-[4/3] overflow-hidden bg-stone-200">
+            {% if category.collection_image %}
+            <img src="{{ category.collection_image.url }}" alt="{{ category.name }} collection" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
+            {% elif category.default_collection_image %}
+            <img src="{% static category.default_collection_image %}" alt="{{ category.name }} collection" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
+            {% else %}
+            <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-stone-300 via-stone-100 to-[#e8dfce] transition duration-700 group-hover:scale-105">
+                <span class="flex h-20 w-20 items-center justify-center rounded-full border border-stone-500/20 bg-white/70 text-stone-500 shadow-sm sm:h-24 sm:w-24">
+                    <i class="fa-solid {{ category.collection_icon }} text-3xl sm:text-4xl" aria-hidden="true"></i>
+                </span>
+            </div>
+            {% endif %}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-white sm:p-5">
+                <span class="display-font text-xl sm:text-2xl">{{ category.name }}</span>
+                <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="border border-stone-200 bg-white px-6 py-12 text-center">
+        <p class="text-sm text-stone-500">Collections are being prepared. Explore all pieces in the shop.</p>
+        <a href="{% url 'shop' %}" class="mt-4 inline-flex text-xs font-semibold uppercase tracking-[0.14em] text-stone-900">Shop all <i class="fa-solid fa-arrow-right ml-2"></i></a>
+    </div>
+    {% endif %}
+</section>
+
+{% if featured_products %}
+<section class="border-y border-stone-200 bg-[#f0eee8] py-16 sm:py-20">
+    <div class="mb-8 flex items-end justify-between gap-4">
+        <div>
+            <p class="text-[9px] font-semibold uppercase tracking-[0.22em] text-stone-500">The considered edit</p>
+            <h2 class="display-font mt-2 text-3xl text-stone-900 sm:text-4xl">Selected for you</h2>
+        </div>
+        <a href="{% url 'shop' %}" class="text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600 transition hover:text-stone-950">View shop <i class="fa-solid fa-arrow-right ml-2"></i></a>
+    </div>
+    <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
+        {% for product in featured_products %}
+        {% include "store/_product_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section id="new-arrivals" class="py-16 sm:py-20">
+    <div class="mb-8 flex items-end justify-between gap-4">
+        <div>
+            <p class="text-[9px] font-semibold uppercase tracking-[0.22em] text-stone-500">Just landed</p>
+            <h2 class="display-font mt-2 text-3xl text-stone-900 sm:text-4xl">New arrivals</h2>
+        </div>
+        <a href="{% url 'shop' %}?sort=newest" class="text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600 transition hover:text-stone-950">Shop new arrivals <i class="fa-solid fa-arrow-right ml-2"></i></a>
+    </div>
+    {% if new_arrivals %}
+    <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
+        {% for product in new_arrivals %}
+        {% include "store/_product_card.html" %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="border border-stone-200 bg-white px-6 py-12 text-center">
+        <p class="text-sm text-stone-500">New pieces are on their way. Check back soon.</p>
+    </div>
+    {% endif %}
+</section>
+
+{% if best_sellers %}
+<section class="border-y border-stone-200 bg-white py-16 sm:py-20">
+    <div class="mb-8">
+        <p class="text-[9px] font-semibold uppercase tracking-[0.22em] text-stone-500">A customer favourite</p>
+        <h2 class="display-font mt-2 text-3xl text-stone-900 sm:text-4xl">Best sellers</h2>
+    </div>
+    <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
+        {% for product in best_sellers %}
+        {% include "store/_product_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section id="about" class="grid overflow-hidden bg-[#e8e4da] md:grid-cols-2">
+    <div class="relative min-h-72 bg-stone-300">
+        <img src="/media/hero/vibe-style.jpg" alt="A closer look at the Vibe Style collection" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-[center_42%]">
+    </div>
+    <div class="flex flex-col justify-center px-7 py-12 sm:px-12 lg:px-16">
+        <p class="text-[9px] font-semibold uppercase tracking-[0.22em] text-stone-500">Our point of view</p>
+        <h2 class="display-font mt-3 text-3xl leading-tight text-stone-900 sm:text-4xl">Less, but better.</h2>
+        <p class="mt-5 max-w-lg text-sm leading-7 text-stone-600">We believe great style starts with pieces that feel right, wear well, and work together. Vibe Style brings a modern perspective to everyday menswear: thoughtful details, confident fits, and a wardrobe built around you.</p>
+        <a href="{% url 'shop' %}" class="mt-7 inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-stone-900">Discover the collection <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+</section>
+{% endblock %}

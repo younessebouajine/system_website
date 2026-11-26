@@ -1,0 +1,176 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ action }} Product{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-light tracking-wide">{{ action }} Product</h1>
+            <p class="text-sm text-gray-500">Fill in the product details</p>
+        </div>
+        <a href="{% url 'admin_products' %}" class="text-gray-600 hover:text-black">
+            <i class="fas fa-arrow-left mr-2"></i> Back
+        </a>
+    </div>
+    
+    <!-- Basic Product Form -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6">
+        <h2 class="text-lg font-medium mb-4">Basic Information</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="space-y-6">
+                {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                        {{ field.label }}
+                        {% if field.field.required %}
+                        <span class="text-red-500">*</span>
+                        {% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <p class="text-xs text-gray-400 mt-1">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% if field.errors %}
+                    <div class="text-red-600 text-sm mt-1">
+                        {{ field.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <div class="flex items-center space-x-4 pt-4 border-t">
+                    <button type="submit" class="bg-black text-white px-8 py-3 rounded-lg hover:bg-gray-800 transition">
+                        <i class="fas fa-save mr-2"></i> Save Product
+                    </button>
+                    <a href="{% url 'admin_products' %}" class="text-gray-500 hover:text-gray-700">
+                        Cancel
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if product %}
+    <!-- Colors Section -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-medium">Colors</h2>
+            <a href="{% url 'admin_product_color_add' product.slug %}" class="bg-black text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-800 transition">
+                <i class="fas fa-plus mr-2"></i> Add Color
+            </a>
+        </div>
+        
+        {% if colors %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="border-b">
+                    <tr>
+                        <th class="text-left py-2 px-4">Color Name</th>
+                        <th class="text-left py-2 px-4">Color Code</th>
+                        <th class="text-right py-2 px-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for color in colors %}
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="py-3 px-4">{{ color.color_name }}</td>
+                        <td class="py-3 px-4">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded border" style="background-color: {{ color.color_code }};"></div>
+                                <code class="text-xs">{{ color.color_code }}</code>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <a href="{% url 'admin_product_color_edit' color.id %}" class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'admin_product_color_delete' color.id %}" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-gray-400 text-center py-8">No colors added yet. <a href="{% url 'admin_product_color_add' product.slug %}" class="text-blue-600 hover:text-blue-800">Add one</a></p>
+        {% endif %}
+    </div>
+
+    <!-- Sizes Section -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-medium">Sizes</h2>
+            <a href="{% url 'admin_product_size_add' product.slug %}" class="bg-black text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-800 transition">
+                <i class="fas fa-plus mr-2"></i> Add Size
+            </a>
+        </div>
+        
+        {% if sizes %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="border-b">
+                    <tr>
+                        <th class="text-left py-2 px-4">Size</th>
+                        <th class="text-right py-2 px-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for size in sizes %}
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="py-3 px-4"><span class="bg-gray-100 px-3 py-1 rounded inline-block">{{ size.size }}</span></td>
+                        <td class="py-3 px-4 text-right">
+                            <a href="{% url 'admin_product_size_edit' size.id %}" class="text-blue-600 hover:text-blue-800 mr-3">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'admin_product_size_delete' size.id %}" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-gray-400 text-center py-8">No sizes added yet. <a href="{% url 'admin_product_size_add' product.slug %}" class="text-blue-600 hover:text-blue-800">Add one</a></p>
+        {% endif %}
+    </div>
+
+    <!-- Images Section -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-medium">Images</h2>
+            <a href="{% url 'admin_product_image_add' product.slug %}" class="bg-black text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-800 transition">
+                <i class="fas fa-plus mr-2"></i> Add Image
+            </a>
+        </div>
+        
+        {% if images %}
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            {% for image in images %}
+            <div class="relative group">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" class="w-full h-40 object-cover rounded border border-gray-200">
+                <div class="absolute inset-0 bg-black/50 rounded opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <a href="{% url 'admin_product_image_edit' image.id %}" class="bg-blue-600 text-white p-2 rounded hover:bg-blue-700 transition" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'admin_product_image_delete' image.id %}" class="bg-red-600 text-white p-2 rounded hover:bg-red-700 transition" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+                <p class="text-xs text-gray-600 mt-1 truncate">Order: {{ image.order }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-400 text-center py-12">No images added yet. <a href="{% url 'admin_product_image_add' product.slug %}" class="text-blue-600 hover:text-blue-800">Add one</a></p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

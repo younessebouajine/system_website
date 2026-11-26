@@ -1,0 +1,214 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <section class="flex flex-col justify-between gap-5 rounded-2xl bg-slate-900 px-6 py-7 text-white shadow-sm sm:px-8 lg:flex-row lg:items-center">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">Store overview</p>
+            <h2 class="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Welcome back, {{ user.username }}</h2>
+            <p class="mt-2 max-w-xl text-sm leading-6 text-slate-300">Here is a snapshot of your catalog. Manage products and categories from one place.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'admin_products' %}" class="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/10">
+                <i class="fas fa-box"></i>
+                Browse products
+            </a>
+            <a href="{% url 'admin_product_create' %}" class="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-300">
+                <i class="fas fa-plus"></i>
+                Add product
+            </a>
+        </div>
+    </section>
+
+    <section aria-label="Store statistics" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Total products</p>
+                    <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">{{ total_products }}</p>
+                    <p class="mt-2 text-xs text-slate-500">Items in your catalog</p>
+                </div>
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                    <i class="fas fa-boxes-stacked"></i>
+                </span>
+            </div>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Orders</p>
+                    <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">{{ total_orders }}</p>
+                    <p class="mt-2 text-xs text-slate-500">Orders placed by customers</p>
+                </div>
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                    <i class="fas fa-receipt"></i>
+                </span>
+            </div>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Customers</p>
+                    <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">{{ customer_count }}</p>
+                    <p class="mt-2 text-xs text-slate-500">Registered shopper accounts</p>
+                </div>
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                    <i class="fas fa-users"></i>
+                </span>
+            </div>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Revenue</p>
+                    <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">${{ revenue|floatformat:2 }}</p>
+                    <p class="mt-2 text-xs text-slate-500">Excluding cancelled orders</p>
+                </div>
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <i class="fas fa-chart-line"></i>
+                </span>
+            </div>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Active products</p>
+                    <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">{{ active_products }}</p>
+                    <p class="mt-2 text-xs text-slate-500">Currently visible in the store</p>
+                </div>
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <i class="fas fa-circle-check"></i>
+                </span>
+            </div>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Categories</p>
+                    <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">{{ total_categories }}</p>
+                    <p class="mt-2 text-xs text-slate-500">Ways to organize your catalog</p>
+                </div>
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                    <i class="fas fa-layer-group"></i>
+                </span>
+            </div>
+        </article>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-5 sm:px-6">
+            <div>
+                <h3 class="text-base font-semibold text-slate-900">Recent orders</h3>
+                <p class="mt-1 text-sm text-slate-500">Latest customer activity.</p>
+            </div>
+            <a href="{% url 'admin_orders' %}" class="text-sm font-semibold text-indigo-600 transition hover:text-indigo-700">Manage orders <i class="fas fa-arrow-right ml-1 text-xs"></i></a>
+        </div>
+        {% if recent_orders %}
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] text-left text-sm">
+                <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <tr><th class="px-6 py-3">Order</th><th class="px-6 py-3">Customer</th><th class="px-6 py-3">Placed</th><th class="px-6 py-3">Status</th><th class="px-6 py-3 text-right">Total</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td class="px-6 py-4 font-semibold text-slate-800">{{ order.order_number }}</td>
+                        <td class="px-6 py-4 text-slate-600">{{ order.full_name }}</td>
+                        <td class="px-6 py-4 text-slate-500">{{ order.created_at|date:"M j, Y" }}</td>
+                        <td class="px-6 py-4"><span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">{{ order.get_status_display }}</span></td>
+                        <td class="px-6 py-4 text-right font-semibold text-slate-800">${{ order.total|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="px-6 py-8 text-sm text-slate-500">New customer orders will appear here.</p>
+        {% endif %}
+    </section>
+
+    <section class="grid grid-cols-1 gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-5">
+                <h3 class="text-base font-semibold text-slate-900">Quick actions</h3>
+                <p class="mt-1 text-sm text-slate-500">Common tasks for your store.</p>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <a href="{% url 'admin_product_create' %}" class="group rounded-xl border border-slate-200 p-4 transition hover:border-indigo-200 hover:bg-indigo-50/50">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><i class="fas fa-plus"></i></span>
+                    <span class="mt-3 block text-sm font-semibold text-slate-800">Add a product</span>
+                    <span class="mt-1 block text-xs text-slate-500">Create a new catalog listing</span>
+                </a>
+                <a href="{% url 'admin_products' %}" class="group rounded-xl border border-slate-200 p-4 transition hover:border-indigo-200 hover:bg-indigo-50/50">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><i class="fas fa-list"></i></span>
+                    <span class="mt-3 block text-sm font-semibold text-slate-800">Manage products</span>
+                    <span class="mt-1 block text-xs text-slate-500">Review and update listings</span>
+                </a>
+                <a href="{% url 'admin_category_create' %}" class="group rounded-xl border border-slate-200 p-4 transition hover:border-amber-200 hover:bg-amber-50/50">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><i class="fas fa-folder-plus"></i></span>
+                    <span class="mt-3 block text-sm font-semibold text-slate-800">Add a category</span>
+                    <span class="mt-1 block text-xs text-slate-500">Create a catalog category</span>
+                </a>
+                <a href="{% url 'admin_categories' %}" class="group rounded-xl border border-slate-200 p-4 transition hover:border-amber-200 hover:bg-amber-50/50">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><i class="fas fa-layer-group"></i></span>
+                    <span class="mt-3 block text-sm font-semibold text-slate-800">Manage categories</span>
+                    <span class="mt-1 block text-xs text-slate-500">Organize your product groups</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-5 sm:px-6">
+                <div>
+                    <h3 class="text-base font-semibold text-slate-900">Recent products</h3>
+                    <p class="mt-1 text-sm text-slate-500">Latest additions to your catalog.</p>
+                </div>
+                <a href="{% url 'admin_products' %}" class="text-sm font-semibold text-indigo-600 transition hover:text-indigo-700">
+                    View all <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                </a>
+            </div>
+            <div class="divide-y divide-slate-100">
+                {% for product in recent_products %}
+                <div class="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+                    <div class="flex min-w-0 items-center gap-3">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="" class="h-11 w-11 shrink-0 rounded-xl object-cover">
+                        {% else %}
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                            <i class="fas fa-shirt"></i>
+                        </span>
+                        {% endif %}
+                        <div class="min-w-0">
+                            <a href="{% url 'admin_product_detail' slug=product.slug %}" class="block truncate text-sm font-semibold text-slate-800 transition hover:text-indigo-600">{{ product.name }}</a>
+                            <p class="mt-1 truncate text-xs text-slate-500">{{ product.category.name }}</p>
+                        </div>
+                    </div>
+                    <div class="shrink-0 text-right">
+                        <p class="text-sm font-semibold text-slate-800">${{ product.price|floatformat:2 }}</p>
+                        <p class="mt-1 text-xs {% if product.is_active %}text-emerald-600{% else %}text-slate-400{% endif %}">
+                            {% if product.is_active %}Active{% else %}Inactive{% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="px-6 py-12 text-center">
+                    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                        <i class="fas fa-box-open"></i>
+                    </span>
+                    <p class="mt-3 text-sm font-medium text-slate-700">No products yet</p>
+                    <p class="mt-1 text-sm text-slate-500">Add your first product to get started.</p>
+                    <a href="{% url 'admin_product_create' %}" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700">
+                        Add a product <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

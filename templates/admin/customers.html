@@ -1,0 +1,46 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Customer Management{% endblock %}
+{% block page_title %}Customers{% endblock %}
+
+{% block content %}
+<div class="mb-7">
+    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Customer relationships</p>
+    <h2 class="mt-2 text-2xl font-semibold text-slate-900">Customers</h2>
+    <p class="mt-1 text-sm text-slate-500">Registered shopper accounts and their order activity.</p>
+</div>
+
+<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full min-w-[700px] text-left text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr><th class="px-6 py-4">Customer</th><th class="px-6 py-4">Email</th><th class="px-6 py-4">Joined</th><th class="px-6 py-4 text-right">Orders</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for customer in page_obj %}
+                <tr>
+                    <td class="px-6 py-4">
+                        <p class="font-medium text-slate-800">{{ customer.get_full_name|default:customer.username }}</p>
+                        <p class="mt-1 text-xs text-slate-500">@{{ customer.username }}</p>
+                    </td>
+                    <td class="px-6 py-4 text-slate-600">{{ customer.email|default:"-" }}</td>
+                    <td class="px-6 py-4 text-slate-500">{{ customer.date_joined|date:"M j, Y" }}</td>
+                    <td class="px-6 py-4 text-right font-medium text-slate-700">{{ customer.order_count }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="px-6 py-14 text-center text-slate-500">No customer accounts have registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="flex items-center justify-between border-t border-slate-100 px-6 py-4 text-sm">
+        <span class="text-slate-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div class="flex gap-2">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="rounded-lg border border-slate-200 px-3 py-2 text-slate-600 hover:bg-slate-50">Previous</a>{% endif %}
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="rounded-lg border border-slate-200 px-3 py-2 text-slate-600 hover:bg-slate-50">Next</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

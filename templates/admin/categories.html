@@ -1,0 +1,82 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Categories Management{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-2xl font-light tracking-wide">Categories</h1>
+        <p class="text-sm text-gray-500">Manage product categories</p>
+    </div>
+    <a href="{% url 'admin_category_create' %}" class="bg-black text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition flex items-center">
+        <i class="fas fa-plus mr-2"></i> Add Category
+    </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for category in page_obj %}
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition">
+        {% if category.image %}
+        <img src="{{ category.image.url }}" alt="{{ category.name }}" class="w-full h-48 object-cover">
+        {% else %}
+        <div class="w-full h-48 bg-gray-100 flex items-center justify-center">
+            <i class="fas fa-folder-open text-4xl text-gray-300"></i>
+        </div>
+        {% endif %}
+        <div class="p-4">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="font-medium text-gray-800">{{ category.name }}</h3>
+                <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                    {{ category.products.count }} products
+                </span>
+            </div>
+            <p class="text-sm text-gray-500 mb-3">{{ category.description|truncatechars:80 }}</p>
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    {% if category.is_active %}
+                    <span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Active</span>
+                    {% else %}
+                    <span class="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">Inactive</span>
+                    {% endif %}
+                </div>
+                <div class="flex items-center space-x-2">
+                    <a href="{% url 'admin_category_detail' slug=category.slug %}" class="text-blue-600 hover:text-blue-800 text-sm">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <a href="{% url 'admin_category_edit' slug=category.slug %}" class="text-gray-600 hover:text-black text-sm">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'admin_category_delete' slug=category.slug %}" class="text-red-600 hover:text-red-800 text-sm">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12 text-gray-400">
+        <i class="fas fa-tags text-4xl block mb-3"></i>
+        No categories found. <a href="{% url 'admin_category_create' %}" class="text-blue-600 hover:underline">Create one now</a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+<div class="mt-6 flex justify-center">
+    <div class="flex items-center space-x-2">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="px-3 py-1 border rounded hover:bg-gray-50 transition text-sm">Previous</a>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+            <span class="px-3 py-1 bg-black text-white rounded text-sm">{{ num }}</span>
+            {% else %}
+            <a href="?page={{ num }}" class="px-3 py-1 border rounded hover:bg-gray-50 transition text-sm">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="px-3 py-1 border rounded hover:bg-gray-50 transition text-sm">Next</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

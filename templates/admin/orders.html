@@ -1,0 +1,74 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Order Management{% endblock %}
+{% block page_title %}Orders{% endblock %}
+
+{% block content %}
+<div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Store operations</p>
+        <h2 class="mt-2 text-2xl font-semibold text-slate-900">Order management</h2>
+        <p class="mt-1 text-sm text-slate-500">Review customer orders and update their fulfilment status.</p>
+    </div>
+    <span class="rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm">{{ orders|length }} orders</span>
+</div>
+
+<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    {% if orders %}
+    <div class="overflow-x-auto">
+        <table class="w-full min-w-[900px] text-left text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                    <th class="px-5 py-4">Order</th>
+                    <th class="px-5 py-4">Customer</th>
+                    <th class="px-5 py-4">Items</th>
+                    <th class="px-5 py-4">Total</th>
+                    <th class="px-5 py-4">Placed</th>
+                    <th class="px-5 py-4">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for order in orders %}
+                <tr class="align-top">
+                    <td class="px-5 py-5">
+                        <p class="font-semibold text-slate-900">{{ order.order_number }}</p>
+                        <p class="mt-1 text-xs text-slate-500">{{ order.get_payment_method_display }}</p>
+                    </td>
+                    <td class="px-5 py-5">
+                        <p class="font-medium text-slate-800">{{ order.full_name }}</p>
+                        <p class="mt-1 text-xs text-slate-500">{{ order.email }}</p>
+                        <p class="mt-1 text-xs text-slate-500">{{ order.phone }}</p>
+                    </td>
+                    <td class="px-5 py-5 text-slate-600">
+                        {% for item in order.items.all %}
+                        <p>{{ item.product_name }} × {{ item.quantity }}</p>
+                        {% endfor %}
+                    </td>
+                    <td class="px-5 py-5 font-semibold text-slate-800">${{ order.total|floatformat:2 }}</td>
+                    <td class="px-5 py-5 text-slate-500">{{ order.created_at|date:"M j, Y" }}</td>
+                    <td class="px-5 py-5">
+                        <form method="post" action="{% url 'admin_update_order_status' order_number=order.order_number %}" class="flex min-w-[220px] gap-2">
+                            {% csrf_token %}
+                            <label class="sr-only" for="status-{{ forloop.counter }}">Status for {{ order.order_number }}</label>
+                            <select id="status-{{ forloop.counter }}" name="status" class="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs">
+                                {% for value, label in statuses %}
+                                <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-700">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="px-6 py-16 text-center">
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><i class="fas fa-receipt"></i></span>
+        <p class="mt-4 font-medium text-slate-800">No orders yet</p>
+        <p class="mt-1 text-sm text-slate-500">Orders placed by customers will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

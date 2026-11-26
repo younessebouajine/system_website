@@ -1,0 +1,183 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Products Management{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-2xl font-light tracking-wide">Products</h1>
+        <p class="text-sm text-gray-500">Manage your product catalog</p>
+    </div>
+    <a href="{% url 'admin_product_create' %}" class="bg-black text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition flex items-center">
+        <i class="fas fa-plus mr-2"></i> Add Product
+    </a>
+</div>
+
+<!-- Filters and Search -->
+<div class="bg-white rounded-xl shadow-sm p-4 mb-6 border border-gray-100">
+    <form method="get" class="flex flex-wrap items-center gap-4">
+        <div class="flex-1 min-w-[200px]">
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Search products..." class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-black focus:outline-none">
+        </div>
+        <div>
+            <select name="category" class="border rounded-lg px-4 py-2 focus:ring-2 focus:ring-black focus:outline-none">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <select name="status" class="border rounded-lg px-4 py-2 focus:ring-2 focus:ring-black focus:outline-none">
+                <option value="">All Status</option>
+                <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        <button type="submit" class="bg-gray-800 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition">
+            <i class="fas fa-search mr-2"></i> Filter
+        </button>
+    </form>
+</div>
+
+<!-- Bulk Actions -->
+<form method="post" action="{% url 'admin_bulk_action' %}" id="bulkActionForm">
+    {% csrf_token %}
+    <input type="hidden" name="item_type" value="product">
+    
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+        <div class="p-4 border-b flex flex-wrap items-center gap-3">
+            <div class="flex items-center">
+                <input type="checkbox" id="selectAll" class="w-4 h-4 rounded border-gray-300">
+            </div>
+            <select name="action" class="border rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-black focus:outline-none">
+                <option value="">Bulk Actions</option>
+                <option value="activate">Activate</option>
+                <option value="deactivate">Deactivate</option>
+                <option value="feature">Feature</option>
+                <option value="unfeature">Unfeature</option>
+                <option value="delete">Delete</option>
+            </select>
+            <button type="submit" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700 transition">
+                Apply
+            </button>
+            <span class="text-sm text-gray-400 ml-auto">{{ page_obj.paginator.count }} products</span>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                    <tr class="text-left text-sm text-gray-600">
+                        <th class="px-4 py-3 w-10"></th>
+                        <th class="px-4 py-3">Product</th>
+                        <th class="px-4 py-3">Category</th>
+                        <th class="px-4 py-3">Price</th>
+                        <th class="px-4 py-3">Stock</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in page_obj %}
+                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+                        <td class="px-4 py-3">
+                            <input type="checkbox" name="selected_ids" value="{{ product.id }}" class="item-checkbox w-4 h-4 rounded border-gray-300">
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center space-x-3">
+                                {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-12 h-12 object-cover rounded">
+                                {% else %}
+                                <div class="w-12 h-12 bg-gray-200 rounded flex items-center justify-center">
+                                    <i class="fas fa-tshirt text-gray-400"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <p class="font-medium text-gray-800">{{ product.name }}</p>
+                                    <p class="text-xs text-gray-500">Slug: {{ product.slug }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="text-sm">{{ product.category.name }}</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="text-sm">
+                                ${{ product.price }}
+                                {% if product.is_on_sale %}
+                                <span class="text-xs text-red-500 line-through ml-1">${{ product.compare_price }}</span>
+                                <span class="text-xs text-green-600 ml-1">-{{ product.discount_percentage }}%</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="text-sm {% if product.stock < 5 %}font-semibold text-rose-700{% else %}text-slate-600{% endif %}">{{ product.stock }}</span>
+                            <span class="block text-[10px] text-slate-400">units</span>
+                        </td>
+                       
+                        <td class="px-4 py-3">
+                            <div class="flex items-center space-x-2">
+                                {% if product.is_active %}
+                                <span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">Active</span>
+                                {% else %}
+                                <span class="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">Inactive</span>
+                                {% endif %}
+                                
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <div class="flex items-center justify-end space-x-2">
+                                <a href="{% url 'admin_product_detail' slug=product.slug %}" class="text-blue-600 hover:text-blue-800 text-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'admin_product_edit' slug=product.slug %}" class="text-gray-600 hover:text-black text-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'admin_product_delete' slug=product.slug %}" class="text-red-600 hover:text-red-800 text-sm">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-4 py-12 text-center text-gray-400">
+                            <i class="fas fa-box-open text-4xl block mb-3"></i>
+                            No products found. <a href="{% url 'admin_product_create' %}" class="text-blue-600 hover:underline">Create one now</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="p-4 border-t flex flex-wrap items-center justify-between">
+            <div class="text-sm text-gray-500">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </div>
+            <div class="flex items-center space-x-2">
+                {% if page_obj.has_previous %}
+                <a href="?{% if filter_query %}{{ filter_query }}&{% endif %}page={{ page_obj.previous_page_number }}" class="px-3 py-1 border rounded hover:bg-gray-50 transition text-sm">Previous</a>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    {% if num == page_obj.number %}
+                    <span class="px-3 py-1 bg-black text-white rounded text-sm">{{ num }}</span>
+                    {% else %}
+                    <a href="?{% if filter_query %}{{ filter_query }}&{% endif %}page={{ num }}" class="px-3 py-1 border rounded hover:bg-gray-50 transition text-sm">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <a href="?{% if filter_query %}{{ filter_query }}&{% endif %}page={{ page_obj.next_page_number }}" class="px-3 py-1 border rounded hover:bg-gray-50 transition text-sm">Next</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    $('#selectAll').on('change', function() {
+        $('.item-checkbox').prop('checked', this.checked);
+    });
+</script>
+{% endblock %}

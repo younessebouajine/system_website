@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %} | MENSWEAR Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        .admin-scrollbar { scrollbar-color: #475569 #0f172a; scrollbar-width: thin; }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+    <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/60 md:hidden"></div>
+
+    <aside id="adminSidebar" class="admin-scrollbar fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col overflow-y-auto bg-slate-950 text-white transition-transform duration-200 md:translate-x-0">
+        <div class="flex items-center justify-between border-b border-white/10 px-6 py-6">
+            <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-sm font-bold tracking-wide text-slate-950">MW</span>
+                <span>
+                    <span class="block text-sm font-semibold tracking-[0.18em]">MENSWEAR</span>
+                    <span class="mt-1 block text-xs text-slate-400">Store administration</span>
+                </span>
+            </a>
+            <button id="sidebarClose" type="button" class="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white md:hidden" aria-label="Close navigation">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 px-4 py-6" aria-label="Admin navigation">
+            <p class="px-3 pb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Workspace</p>
+            <a href="{% url 'admin_dashboard' %}" {% if request.resolver_match.url_name == 'admin_dashboard' %}aria-current="page"{% endif %} class="mb-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition {% if request.resolver_match.url_name == 'admin_dashboard' %}bg-white/10 text-white{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                <i class="fas fa-chart-pie w-5 text-center text-slate-400"></i>
+                Dashboard
+            </a>
+            <a href="{% url 'admin_products' %}" {% if 'product' in request.resolver_match.url_name %}aria-current="page"{% endif %} class="mb-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition {% if 'product' in request.resolver_match.url_name %}bg-white/10 text-white{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                <i class="fas fa-box w-5 text-center text-slate-400"></i>
+                Products
+            </a>
+            <a href="{% url 'admin_categories' %}" {% if 'categor' in request.resolver_match.url_name %}aria-current="page"{% endif %} class="mb-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition {% if 'categor' in request.resolver_match.url_name %}bg-white/10 text-white{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                <i class="fas fa-layer-group w-5 text-center text-slate-400"></i>
+                Categories
+            </a>
+            <a href="{% url 'admin_orders' %}" {% if 'order' in request.resolver_match.url_name %}aria-current="page"{% endif %} class="mb-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition {% if 'order' in request.resolver_match.url_name %}bg-white/10 text-white{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                <i class="fas fa-receipt w-5 text-center text-slate-400"></i>
+                Orders
+            </a>
+            <a href="{% url 'admin_customers' %}" {% if 'customer' in request.resolver_match.url_name %}aria-current="page"{% endif %} class="mb-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition {% if 'customer' in request.resolver_match.url_name %}bg-white/10 text-white{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                <i class="fas fa-users w-5 text-center text-slate-400"></i>
+                Customers
+            </a>
+
+            <p class="mt-8 px-3 pb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Shortcuts</p>
+            <a href="{% url 'home' %}" target="_blank" rel="noopener noreferrer" class="mb-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white">
+                <i class="fas fa-store w-5 text-center text-slate-400"></i>
+                View storefront
+                <i class="fas fa-arrow-up-right-from-square ml-auto text-xs text-slate-500"></i>
+            </a>
+            <a href="/admin/" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white">
+                <i class="fas fa-sliders w-5 text-center text-slate-400"></i>
+                Django admin
+            </a>
+        </nav>
+
+        <div class="m-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+            <p class="text-sm font-medium text-white">Store workspace</p>
+            <p class="mt-1 text-xs leading-5 text-slate-400">Manage your catalog and keep your storefront up to date.</p>
+        </div>
+    </aside>
+
+    <div class="min-h-screen md:pl-72">
+        <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+            <div class="flex min-h-[72px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                <div class="flex min-w-0 items-center gap-3">
+                    <button id="sidebarToggle" type="button" class="rounded-xl border border-slate-200 p-2.5 text-slate-600 transition hover:bg-slate-50 md:hidden" aria-label="Open navigation" aria-expanded="false">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">MENSWEAR / ADMIN</p>
+                        <h1 class="truncate text-lg font-semibold text-slate-900">{% block page_title %}Store management{% endblock %}</h1>
+                    </div>
+                </div>
+                <div class="flex shrink-0 items-center gap-3 sm:gap-5">
+                    <div class="hidden items-center gap-3 sm:flex">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-700">{{ user.username|first|upper }}</span>
+                        <span class="text-sm font-medium text-slate-700">{{ user.username }}</span>
+                    </div>
+                    <a href="{% url 'admin:logout' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
+                        <i class="fas fa-arrow-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Log out</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        {% if messages %}
+        <div class="px-4 pt-5 sm:px-6 lg:px-8">
+            {% for message in messages %}
+            <div class="fade-in mb-3 flex items-start gap-3 rounded-xl border p-4 text-sm {% if message.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-800{% elif message.tags == 'error' %}border-rose-200 bg-rose-50 text-rose-800{% else %}border-sky-200 bg-sky-50 text-sky-800{% endif %}">
+                <i class="fas {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-info{% endif %} mt-0.5"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <main class="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        (() => {
+            const sidebar = document.getElementById('adminSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const openButton = document.getElementById('sidebarToggle');
+            const closeButton = document.getElementById('sidebarClose');
+
+            const closeSidebar = () => {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                openButton.setAttribute('aria-expanded', 'false');
+            };
+
+            openButton.addEventListener('click', () => {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                openButton.setAttribute('aria-expanded', 'true');
+            });
+            closeButton.addEventListener('click', closeSidebar);
+            overlay.addEventListener('click', closeSidebar);
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') closeSidebar();
+            });
+        })();
+    </script>
+</body>
+</html>

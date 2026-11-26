@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171714">
+    <title>{% block title %}VIBE STYLE | Modern Menswear{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root { color-scheme: light; }
+        body { font-family: "DM Sans", sans-serif; background: #f7f6f2; color: #24231f; }
+        .display-font { font-family: "Playfair Display", Georgia, serif; }
+        .product-card-image { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+        .product-card:hover .product-card-image { transform: scale(1.035); }
+        .focus-ring:focus-visible { outline: 2px solid #927c57; outline-offset: 3px; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen">
+    <div class="bg-[#1d1c19] px-4 py-2 text-center text-[10px] font-medium uppercase tracking-[0.2em] text-[#eee9df] sm:text-xs">
+        Complimentary standard delivery on every order
+    </div>
+
+    <header class="sticky top-0 z-40 border-b border-black/10 bg-[#f7f6f2]/95 backdrop-blur">
+        <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-4 sm:px-7 lg:px-10">
+            <button id="mobileMenuButton" class="focus-ring rounded-full p-2 text-stone-700 lg:hidden" aria-label="Open menu" aria-expanded="false">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+            <a href="{% url 'home' %}" class="focus-ring shrink-0 text-lg font-semibold uppercase tracking-[0.23em] text-stone-900 sm:text-xl">
+                VIBE <span class="font-normal">STYLE</span>
+            </a>
+
+            <nav class="hidden items-center gap-7 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-600 lg:flex" aria-label="Main navigation">
+                <a class="transition hover:text-stone-950" href="{% url 'home' %}">Home</a>
+                <a class="transition hover:text-stone-950" href="{% url 'shop' %}">Shop</a>
+                <a class="transition hover:text-stone-950" href="{% url 'home' %}#new-arrivals">New arrivals</a>
+                <a class="transition hover:text-stone-950" href="{% url 'home' %}#collections">Collections</a>
+                <a class="transition hover:text-stone-950" href="{% url 'home' %}#about">Our story</a>
+            </nav>
+
+            <div class="flex shrink-0 items-center gap-1 sm:gap-3">
+                <form method="get" action="{% url 'shop' %}" class="hidden items-center border-b border-stone-300 px-2 py-1 md:flex">
+                    <i class="fa-solid fa-magnifying-glass mr-2 text-xs text-stone-500"></i>
+                    <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search pieces" aria-label="Search products" class="w-28 bg-transparent text-xs outline-none placeholder:text-stone-400 lg:w-36">
+                </form>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'account' %}" class="focus-ring rounded-full p-2 text-stone-700 transition hover:text-stone-950" aria-label="My account">
+                        <i class="fa-regular fa-user text-lg"></i>
+                    </a>
+                    <a href="{% url 'wishlist' %}" class="focus-ring hidden rounded-full p-2 text-stone-700 transition hover:text-stone-950 sm:block" aria-label="Wishlist">
+                        <i class="fa-regular fa-heart text-lg"></i>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="focus-ring rounded-full p-2 text-stone-700 transition hover:text-stone-950" aria-label="Sign in">
+                        <i class="fa-regular fa-user text-lg"></i>
+                    </a>
+                {% endif %}
+                <a href="{% url 'cart' %}" class="focus-ring relative rounded-full p-2 text-stone-700 transition hover:text-stone-950" aria-label="Shopping bag">
+                    <i class="fa-solid fa-bag-shopping text-lg"></i>
+                    <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-stone-900 px-1 text-[9px] font-semibold text-white">{{ store_cart_count }}</span>
+                </a>
+            </div>
+        </div>
+
+        <div id="mobileMenu" class="hidden border-t border-black/10 bg-[#f7f6f2] px-5 py-5 lg:hidden">
+            <form method="get" action="{% url 'shop' %}" class="mb-5 flex items-center rounded-full border border-stone-300 px-4 py-3">
+                <i class="fa-solid fa-magnifying-glass mr-3 text-xs text-stone-500"></i>
+                <input type="search" name="q" placeholder="Search the collection" aria-label="Search products" class="w-full bg-transparent text-sm outline-none">
+            </form>
+            <nav class="grid gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-stone-700" aria-label="Mobile navigation">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'shop' %}">Shop all</a>
+                <a href="{% url 'home' %}#new-arrivals">New arrivals</a>
+                <a href="{% url 'home' %}#collections">Collections</a>
+                <a href="{% url 'home' %}#about">Our story</a>
+                <a href="{% url 'account' %}">{% if user.is_authenticated %}My account{% else %}Sign in{% endif %}</a>
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="mx-auto max-w-[1440px] px-4 pt-5 sm:px-7 lg:px-10" aria-live="polite">
+        {% for message in messages %}
+        <div class="mb-3 rounded-xl border px-4 py-3 text-sm {% if message.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-800{% elif message.tags == 'error' %}border-rose-200 bg-rose-50 text-rose-800{% else %}border-stone-200 bg-white text-stone-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="mx-auto min-h-[50vh] max-w-[1440px] px-4 py-7 sm:px-7 sm:py-10 lg:px-10">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer id="contact" class="mt-12 bg-[#1d1c19] text-[#f4f1e9]">
+        <div class="mx-auto grid max-w-[1440px] gap-12 px-6 py-14 sm:px-8 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:px-10 lg:py-16">
+            <div>
+                <a href="{% url 'home' %}" class="text-xl font-semibold uppercase tracking-[0.23em]">VIBE <span class="font-normal">STYLE</span></a>
+                <p class="mt-4 max-w-sm text-sm leading-7 text-stone-400">Considered menswear for the everyday. Modern essentials, made to move with you.</p>
+                <div class="mt-6 flex gap-4 text-lg text-stone-300">
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="transition hover:text-white"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="transition hover:text-white"><i class="fa-brands fa-facebook-f"></i></a>
+                </div>
+            </div>
+            <div>
+                <h2 class="text-xs font-semibold uppercase tracking-[0.18em]">Explore</h2>
+                <div class="mt-5 grid gap-3 text-sm text-stone-400">
+                    <a href="{% url 'shop' %}" class="transition hover:text-white">Shop all</a>
+                    <a href="{% url 'home' %}#new-arrivals" class="transition hover:text-white">New arrivals</a>
+                    <a href="{% url 'account' %}" class="transition hover:text-white">Your account</a>
+                    <a href="{% url 'order_history' %}" class="transition hover:text-white">Order history</a>
+                </div>
+            </div>
+            <div>
+                <h2 class="text-xs font-semibold uppercase tracking-[0.18em]">The Vibe letter</h2>
+                <p class="mt-3 text-sm leading-6 text-stone-400">New arrivals, thoughtful edits, and occasional notes from us.</p>
+                <form method="post" action="{% url 'newsletter_subscribe' %}" class="mt-5 flex border-b border-stone-600">
+                    {% csrf_token %}
+                    <label class="sr-only" for="newsletterEmail">Email address</label>
+                    <input id="newsletterEmail" type="email" name="email" required placeholder="Email address" class="min-w-0 flex-1 bg-transparent py-3 text-sm text-white outline-none placeholder:text-stone-500">
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="px-2 text-xs font-semibold uppercase tracking-[0.12em] transition hover:text-amber-200">Join <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </form>
+            </div>
+        </div>
+        <div class="border-t border-white/10 px-6 py-5 text-center text-[10px] uppercase tracking-[0.16em] text-stone-500">
+            © 2026 Vibe Style. Thoughtfully made for modern living.
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const button = document.getElementById('mobileMenuButton');
+            const menu = document.getElementById('mobileMenu');
+            button.addEventListener('click', () => {
+                const isOpen = button.getAttribute('aria-expanded') === 'true';
+                button.setAttribute('aria-expanded', String(!isOpen));
+                menu.classList.toggle('hidden', isOpen);
+                button.innerHTML = isOpen
+                    ? '<i class="fa-solid fa-bars text-lg"></i>'
+                    : '<i class="fa-solid fa-xmark text-lg"></i>';
+            });
+        })();
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
